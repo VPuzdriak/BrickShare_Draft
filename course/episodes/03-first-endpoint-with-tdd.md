@@ -1,6 +1,6 @@
 # Episode 03: First endpoint with TDD
 
-**Length:** 13–15 minutes
+**Length:** 14–15 minutes
 **Code:** `POST /sets` and `GET /sets/{number}` in the Catalog API, stored in memory, with endpoint tests
 **Goal:** the viewer can grow a minimal API one failing test at a time.
 
@@ -21,39 +21,41 @@ GET  /sets/{number}     read it back
 
 ## 2. The first test (2 min)
 
-**On screen:** create `tests/BrickShare.Catalog.Api.Tests/SetEndpointTests.cs`.
+**On screen:** create `tests/BrickShare.Catalog.Api.Tests/LegoSetEndpointTests.cs`.
 
 ```csharp
 using System.Net;
 using System.Net.Http.Json;
 
-using BrickShare.Catalog.Api.Sets;
+using BrickShare.Catalog.Api.LegoSets;
 
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace BrickShare.Catalog.Api.Tests;
 
-public class SetEndpointTests(WebApplicationFactory<Program> factory)
+public sealed class LegoSetEndpointTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
     [Fact]
     public async Task Adding_a_set_returns_created_with_its_location()
     {
         using var client = factory.CreateClient();
-        var set = new LegoSet("10497-1", "Galaxy Explorer");
+        var set = new LegoSet("10294-1", "Titanic");
 
         using var response = await client.PostAsJsonAsync(
-            "/sets", set, TestContext.Current.CancellationToken);
+            new Uri("/sets", UriKind.Relative),
+            set,
+            TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.Created);
-        response.Headers.Location.Should().Be(new Uri("/sets/10497-1", UriKind.Relative));
+        response.Headers.Location.Should().Be(new Uri("/sets/10294-1", UriKind.Relative));
     }
 }
 ```
 
 > Read the test as a specification. I post a set. The API answers `201 Created`, and the `Location` header tells me where the new set lives.
 >
-> `10497-1` is a real set number. The part after the dash is the version, and it is how Rebrickable identifies sets.
+> `10294-1` is a real set number. The part after the dash is the version, and it is how Rebrickable identifies sets.
 
 ```bash
 dotnet test
@@ -62,22 +64,24 @@ dotnet test
 **On screen:** the error.
 
 ```text
-error CS0234: The type or namespace name 'Sets' does not exist in the namespace 'BrickShare.Catalog.Api'
+error CS0234: The type or namespace name 'LegoSets' does not exist in the namespace 'BrickShare.Catalog.Api'
 ```
 
 > It does not even compile. That counts as a failing test. The test is the first user of `LegoSet`, so now we know what it has to look like.
 
-**On screen:** create `src/BrickShare.Catalog.Api/Sets/LegoSet.cs`.
+**On screen:** create `src/BrickShare.Catalog.Api/LegoSets/LegoSet.cs`.
 
 ```csharp
-namespace BrickShare.Catalog.Api.Sets;
+namespace BrickShare.Catalog.Api.LegoSets;
 
-public record LegoSet(string Number, string Name);
+public sealed record LegoSet(string Number, string Name);
 ```
 
 > We call it `LegoSet`, not `Set`. `Set` already means too many things in programming.
 >
-> We also group by feature. Everything about sets goes into one `Sets` folder, instead of separate folders for models and endpoints.
+> The record is `sealed`, as our classes will be. Nothing is meant to inherit from them.
+>
+> We also group by feature. Everything about sets goes into one `LegoSets` folder, instead of separate folders for models and endpoints.
 
 Run `dotnet test` again.
 
@@ -90,16 +94,16 @@ but found HttpStatusCode.NotFound {value: 404}.
 
 ## 3. Add a set (1.5 min)
 
-**On screen:** create `src/BrickShare.Catalog.Api/Sets/SetEndpoints.cs`.
+**On screen:** create `src/BrickShare.Catalog.Api/LegoSets/LegoSetEndpoints.cs`.
 
 ```csharp
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace BrickShare.Catalog.Api.Sets;
+namespace BrickShare.Catalog.Api.LegoSets;
 
-public static class SetEndpoints
+public static class LegoSetEndpoints
 {
-    public static IEndpointRouteBuilder MapSetEndpoints(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapLegoSetEndpoints(this IEndpointRouteBuilder app)
     {
         var sets = app.MapGroup("/sets");
 
@@ -116,12 +120,13 @@ public static class SetEndpoints
 **On screen:** `Program.cs`, add the `using` and the mapping.
 
 ```csharp
-using BrickShare.Catalog.Api.Sets;
+using BrickShare.Catalog.Api.LegoSets;
 
 // ...
 
 app.MapHealthChecks("/health");
-app.MapSetEndpoints();
+
+app.MapLegoSetEndpoints();
 ```
 
 > `MapGroup` gives all set endpoints a common prefix. The handler is an ordinary method, so `Program.cs` stays short.
@@ -141,12 +146,14 @@ Run `dotnet test`: green.
 public async Task An_added_set_can_be_read_back()
 {
     using var client = factory.CreateClient();
-    var set = new LegoSet("21322-1", "Pirates of Barracuda Bay");
+    var set = new LegoSet("76405-1", "Hogwarts Express");
     using var created = await client.PostAsJsonAsync(
-        "/sets", set, TestContext.Current.CancellationToken);
+        new Uri("/sets", UriKind.Relative),
+        set,
+        TestContext.Current.CancellationToken);
 
-    var found = await client.GetFromJsonAsync<LegoSet>(
-        created.Headers.Location, TestContext.Current.CancellationToken);
+    var found = await client.GetFromJsonAsync<LegoSet>(created.Headers.Location,
+        TestContext.Current.CancellationToken);
 
     found.Should().Be(set);
 }
@@ -164,20 +171,22 @@ Response status code does not indicate success: 404 (Not Found).
 
 > Now we need somewhere to keep sets.
 
-**On screen:** create `src/BrickShare.Catalog.Api/Sets/SetStore.cs`.
+**On screen:** create `src/BrickShare.Catalog.Api/LegoSets/LegoSetStore.cs`.
 
 ```csharp
 using System.Collections.Concurrent;
 
-namespace BrickShare.Catalog.Api.Sets;
+namespace BrickShare.Catalog.Api.LegoSets;
 
-public class SetStore
+public sealed class LegoSetStore
 {
-    private readonly ConcurrentDictionary<string, LegoSet> sets = new();
+    private readonly ConcurrentDictionary<string, LegoSet> _sets = new();
 
-    public void Add(LegoSet set) => sets[set.Number] = set;
+    public void Add(LegoSet set) =>
+        _sets[set.Number] = set;
 
-    public LegoSet? Find(string number) => sets.GetValueOrDefault(number);
+    public LegoSet? Find(string number) =>
+        _sets.GetValueOrDefault(number);
 }
 ```
 
@@ -185,7 +194,7 @@ public class SetStore
 >
 > There is no interface and no repository. When the database arrives, this class goes away, and our tests will not notice, because they only speak HTTP.
 
-**On screen:** in `SetEndpoints.cs`, map the second route and use the store.
+**On screen:** in `LegoSetEndpoints.cs`, map the second route and use the store.
 
 ```csharp
 sets.MapPost("/", Add);
@@ -193,14 +202,14 @@ sets.MapGet("/{number}", Get);
 ```
 
 ```csharp
-private static Created<LegoSet> Add(LegoSet set, SetStore store)
+private static Created<LegoSet> Add(LegoSet set, LegoSetStore store)
 {
     store.Add(set);
 
     return TypedResults.Created($"/sets/{set.Number}", set);
 }
 
-private static Results<Ok<LegoSet>, NotFound> Get(string number, SetStore store) =>
+private static Results<Ok<LegoSet>, NotFound> Get(string number, LegoSetStore store) =>
     store.Find(number) is { } set
         ? TypedResults.Ok(set)
         : TypedResults.NotFound();
@@ -212,12 +221,12 @@ Run `dotnet test`.
 System.InvalidOperationException: Failure to infer one or more parameters.
 ```
 
-> All three tests fail, even the health check. The API does not know that `SetStore` is a service, so it cannot tell where that parameter should come from. One broken endpoint takes down the whole app, and a test tells us before a deployment does.
+> All three tests fail, even the health check. The API does not know that `LegoSetStore` is a service, so it cannot tell where that parameter should come from. One broken endpoint takes down the whole app, and a test tells us before a deployment does.
 
 **On screen:** `Program.cs`.
 
 ```csharp
-builder.Services.AddSingleton<SetStore>();
+builder.Services.AddSingleton<LegoSetStore>();
 ```
 
 > A singleton: one dictionary for the life of the application. With a scoped or transient registration, every request would get an empty one.
@@ -255,10 +264,14 @@ public async Task Adding_the_same_number_twice_returns_conflict()
     using var client = factory.CreateClient();
     var set = new LegoSet("10305-1", "Lion Knights' Castle");
     using var first = await client.PostAsJsonAsync(
-        "/sets", set, TestContext.Current.CancellationToken);
+        new Uri("/sets", UriKind.Relative),
+        set,
+        TestContext.Current.CancellationToken);
 
     using var second = await client.PostAsJsonAsync(
-        "/sets", set with { Name = "Something else" }, TestContext.Current.CancellationToken);
+        new Uri("/sets", UriKind.Relative),
+        set with { Name = "Something else" },
+        TestContext.Current.CancellationToken);
 
     second.StatusCode.Should().Be(HttpStatusCode.Conflict);
 }
@@ -271,16 +284,17 @@ but found HttpStatusCode.Created {value: 201}.
 
 > Today the second request silently overwrites the first. A set is added once, so the second attempt gets `409 Conflict`.
 
-**On screen:** in `SetStore.cs`, replace `Add`.
+**On screen:** in `LegoSetStore.cs`, replace `Add`.
 
 ```csharp
-public bool TryAdd(LegoSet set) => sets.TryAdd(set.Number, set);
+public bool TryAdd(LegoSet set) =>
+    _sets.TryAdd(set.Number, set);
 ```
 
-**On screen:** in `SetEndpoints.cs`, replace the `Add` handler.
+**On screen:** in `LegoSetEndpoints.cs`, replace the `Add` handler.
 
 ```csharp
-private static Results<Created<LegoSet>, Conflict> Add(LegoSet set, SetStore store) =>
+private static Results<Created<LegoSet>, Conflict> Add(LegoSet set, LegoSetStore store) =>
     store.TryAdd(set)
         ? TypedResults.Created($"/sets/{set.Number}", set)
         : TypedResults.Conflict();
@@ -290,7 +304,7 @@ private static Results<Created<LegoSet>, Conflict> Add(LegoSet set, SetStore sto
 
 Run `dotnet test`: green.
 
-## 6. Reject bad input (2.5 min)
+## 6. Reject bad input (3 min)
 
 > One more. A set with no number, or no name, is not a set.
 
@@ -298,10 +312,11 @@ Run `dotnet test`: green.
 
 ```csharp
 [Theory]
-[InlineData("", "Galaxy Explorer")]
+[InlineData("", "Titanic")]
 [InlineData("75192-1", "")]
 public async Task Adding_a_set_without_number_or_name_returns_bad_request(
-    string number, string name)
+    string number,
+    string name)
 {
     using var client = factory.CreateClient();
 
@@ -321,9 +336,9 @@ Run `dotnet test`: both cases fail with `201 Created`.
 ```csharp
 using System.ComponentModel.DataAnnotations;
 
-namespace BrickShare.Catalog.Api.Sets;
+namespace BrickShare.Catalog.Api.LegoSets;
 
-public record LegoSet(
+public sealed record LegoSet(
     [Required] string Number,
     [Required] string Name);
 ```
@@ -332,28 +347,83 @@ Run `dotnet test`: still red.
 
 > The attributes only describe the rules. Something has to check them.
 
+**On screen:** `Program.cs`, above the `LegoSetStore` registration.
+
+```csharp
+builder.Services.AddValidation();
+```
+
+Run `dotnet test`: 7 passed.
+
+> `AddValidation` is built into minimal APIs. It checks the attributes before our handler runs and answers `400` with the details. The handler never sees an invalid set.
+
+**On screen:** send an invalid set and look at the body.
+
+```json
+"errors": { "Number": ["The Number field is required."] }
+```
+
+> Look at the key. The client sent `number`, and we complain about `Number`. A client that wants to show the message next to the right field would not find it. That is a bug, so it gets a test.
+
+**On screen:** extend the theory: a third parameter, and two more lines at the end. Add `using Microsoft.AspNetCore.Http;` at the top of the file.
+
+```csharp
+[Theory]
+[InlineData("", "Titanic", "number")]
+[InlineData("75192-1", "", "name")]
+public async Task Adding_a_set_without_number_or_name_returns_bad_request(
+    string number,
+    string name,
+    string invalidField)
+{
+    using var client = factory.CreateClient();
+
+    using var response = await client.PostAsJsonAsync(
+        "/sets", new LegoSet(number, name), TestContext.Current.CancellationToken);
+
+    response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    var problemDetails = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(
+        TestContext.Current.CancellationToken);
+    problemDetails!.Errors.Keys.Should().Equal(invalidField);
+}
+```
+
+```text
+Expected problemDetails!.Errors.Keys to be equal to {"number"}, but {"Number"} differs at index 0.
+```
+
+> Validation reports the C# property names. Our JSON turns property names into camel case, but `errors` is a dictionary, and dictionary keys have their own setting. We turn it on.
+
 **On screen:** `Program.cs`, complete.
 
 ```csharp
-using BrickShare.Catalog.Api.Sets;
+using System.Text.Json;
+
+using BrickShare.Catalog.Api.LegoSets;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHealthChecks();
-builder.Services.AddSingleton<SetStore>();
 builder.Services.AddValidation();
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
+});
+
+builder.Services.AddSingleton<LegoSetStore>();
 
 var app = builder.Build();
 
 app.MapHealthChecks("/health");
-app.MapSetEndpoints();
+
+app.MapLegoSetEndpoints();
 
 await app.RunAsync();
 ```
 
 Run `dotnet test`: 7 passed.
 
-> `AddValidation` is built into minimal APIs. It checks the attributes before our handler runs and answers `400` with the details. The handler never sees an invalid set.
+> This applies to the whole API, so every error response is covered. It also applies to any other dictionary we return. If one ever has keys that must stay exactly as they are, this is the line to remember.
 
 ## 7. See it run, and wrap up (1.5 min)
 
@@ -366,19 +436,19 @@ In a second terminal:
 ```bash
 curl -i http://localhost:5080/sets \
   -H 'Content-Type: application/json' \
-  -d '{"number":"10497-1","name":"Galaxy Explorer"}'
+  -d '{"number":"10294-1","name":"Titanic"}'
 
-curl -i http://localhost:5080/sets/10497-1
+curl -i http://localhost:5080/sets/10294-1
 
 curl -i http://localhost:5080/sets \
   -H 'Content-Type: application/json' \
-  -d '{"number":"","name":"Galaxy Explorer"}'
+  -d '{"number":"","name":"Titanic"}'
 ```
 
 **On screen:** point at `201 Created` with its `Location` header, then `200 OK`, then the validation error.
 
 ```json
-{"title":"One or more validation errors occurred.","status":400,"errors":{"Number":["The Number field is required."]}}
+{"title":"One or more validation errors occurred.","status":400,"errors":{"number":["The Number field is required."]}}
 ```
 
 > Stop the app, start it again, and ask for the set: `404`. Everything lives in memory. That is fine for now, and we fix it when Postgres arrives.
@@ -387,7 +457,7 @@ curl -i http://localhost:5080/sets \
 
 **On screen:** what we have.
 
-- Two endpoints, grouped in a `Sets` folder
+- Two endpoints, grouped in a `LegoSets` folder
 - `201`, `200`, `404`, `409` and `400`, each covered by a test
 - Tests that speak only HTTP, so we can change the storage without rewriting them
 

@@ -36,7 +36,7 @@ No service reads or writes another service's database. They talk over HTTP or me
 
 | Term | Meaning |
 |---|---|
-| Set | A catalog entry: number and name |
+| Set | A catalog entry: number and name. `LegoSet` in code |
 | Instance | One physical box of a set, with its own price, value and condition |
 | Rental | One customer's use of one instance, from reservation to return or no-show |
 | Expected amount | Daily price × days |
@@ -176,6 +176,7 @@ Found while trying out the code for the early episodes:
 | Episode | Watch out for |
 |---|---|
 | 02 | Analyzers reject underscores in test names (CA1707); tests need their own `.editorconfig` rule |
+| 03 | Validation error keys are PascalCase; every API sets `DictionaryKeyPolicy` to camelCase |
 | 05 | Repositories created after 15 July 2026 use `owner@id/repo@id` in the OIDC subject |
 | 12 | Sonar rejects generated migration class names (S101) |
 | 12 | Pin `Microsoft.EntityFrameworkCore.Relational`, or tests report "no migrations found" |
