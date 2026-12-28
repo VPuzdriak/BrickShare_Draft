@@ -9,7 +9,7 @@
 | 01  | The business and the architecture | [x]    | [x]         | [x]      |
 | 02  | Solution setup                    | [x]    | [x]         | [x]      |
 | 03  | First endpoint with TDD           | [x]    | [x]         | [x]      |
-| 04  | Terraform basics                  | [ ]    | [ ]         | [ ]      |
+| 04  | Terraform basics                  | [x]    | [x]         | [x]      |
 | 05  | GitHub OIDC                       | [ ]    | [ ]         | [ ]      |
 | 06  | App Service                       | [ ]    | [ ]         | [ ]      |
 | 07  | CI/CD                             | [ ]    | [ ]         | [ ]      |
