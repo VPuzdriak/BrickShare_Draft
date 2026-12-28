@@ -261,7 +261,7 @@ az webapp log tail --resource-group rg-brickshare --name $APP
 
 > This shows the output of the app as it starts. The reason is usually in the last few lines.
 
-**Check before recording:** `azurerm` 5.16 writes the runtime as `DOTNETCORE|11.0`, while `az webapp list-runtimes --os linux` calls it `dotnet:11`. The portal may show the stack as unknown ([provider issue 34186](https://github.com/hashicorp/terraform-provider-azurerm/issues/34186)). Run this section for real first. If the app exits with code 150, the image in your region does not have the .NET 11 runtime the app was built for.
+**Note:** `azurerm` 5.16 writes the runtime as `DOTNETCORE|11.0`, while `az webapp list-runtimes --os linux` calls it `dotnet:11`. The app runs, but the portal may show the stack as unknown ([provider issue 34186](https://github.com/hashicorp/terraform-provider-azurerm/issues/34186)).
 
 ## 7. Wrap up (0.5 min)
 
