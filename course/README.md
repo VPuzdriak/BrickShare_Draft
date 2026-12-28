@@ -10,7 +10,7 @@ A course that teaches .NET developers to provision and run resources on Azure by
 ## Services
 | Service | Hosting | Owns | Uses |
 |---|---|---|---|
-| Catalog API | App Service (Docker container) | sets, instances (Postgres `catalog`) | Rebrickable, Redis, Key Vault, Event Hubs |
+| Catalog API | App Service (Docker container) | sets, instances (Postgres `catalog`) | Rebrickable, Redis, Key Vault, Event Hubs, Service Bus |
 | Rentals API | Container Apps | reservations, rentals (Postgres `rentals`) | Stripe, Catalog API, Service Bus |
 | Workers | Azure Functions | rental history, popular sets (Cosmos DB) | Stripe webhook, timers, Service Bus, Event Hubs |
 
