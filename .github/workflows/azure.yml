@@ -10,6 +10,9 @@ permissions:
   contents: read
   id-token: write
 
+concurrency:
+  group: azure
+
 env:
   ARM_USE_OIDC: true
   ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
@@ -30,4 +33,5 @@ jobs:
           terraform_version: "~1.15"
 
       - run: terraform init -input=false -lockfile=readonly
-      - run: terraform plan -input=false
+      - run: terraform plan -input=false -out=main.tfplan
+      - run: terraform apply -input=false main.tfplan
