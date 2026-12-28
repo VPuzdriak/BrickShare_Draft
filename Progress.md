@@ -7,7 +7,7 @@
 | # | Episode | Script | Implemented | Verified |
 |---|---|---|---|---|
 | 01 | The business and the architecture | [x] | [x] | [x] |
-| 02 | Solution setup | [ ] | [ ] | [ ] |
+| 02 | Solution setup | [x] | [ ] | [ ] |
 | 03 | First endpoint with TDD | [ ] | [ ] | [ ] |
 | 04 | Terraform basics | [ ] | [ ] | [ ] |
 | 05 | GitHub OIDC | [ ] | [ ] | [ ] |
