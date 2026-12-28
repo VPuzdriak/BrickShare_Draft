@@ -20,7 +20,7 @@ env:
   ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
 jobs:
-  plan:
+  infrastructure:
     runs-on: ubuntu-latest
     defaults:
       run:
