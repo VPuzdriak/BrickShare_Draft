@@ -5,7 +5,7 @@ A course that teaches .NET developers to provision and run resources on Azure by
 48 episodes of 10–15 minutes. Each episode script is written separately, with code samples. You write the source code. Progress is tracked in [../Progress.md](../Progress.md).
 
 ## Stack
-.NET 11, EF Core 11 with migration bundles, Central Package Management, `Directory.Build.props`, warnings as errors, SonarAnalyzer.CSharp, `.editorconfig` from `dotnet new editorconfig`, xUnit and Testcontainers (TDD), Terraform, GitHub Actions. Keyless wherever Azure allows it.
+.NET 11, EF Core 11 with migration bundles, Central Package Management, `Directory.Build.props`, warnings as errors, SonarAnalyzer.CSharp, `.editorconfig` from `dotnet new editorconfig`, xUnit, AwesomeAssertions, NSubstitute (where a test needs a substitute) and Testcontainers (TDD), Terraform, GitHub Actions. Keyless wherever Azure allows it.
 
 ## Services
 | Service | Hosting | Owns | Uses |

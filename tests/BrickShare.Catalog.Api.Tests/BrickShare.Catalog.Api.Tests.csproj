@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="xunit.v3.mtp-v2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/BrickShare.Catalog.Api/BrickShare.Catalog.Api.csproj" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <Using Include="Xunit"/>
+    <Using Include="AwesomeAssertions"/>
+  </ItemGroup>
+</Project>
