@@ -1,0 +1,70 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git blame:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git worktree list:*)",
+      "Bash(az account show:*)",
+      "Bash(az * list:*)",
+      "Bash(az * show:*)"
+    ],
+    "deny": [
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git pull:*)",
+      "Bash(git fetch:*)",
+      "Bash(git merge:*)",
+      "Bash(git rebase:*)",
+      "Bash(git reset:*)",
+      "Bash(git revert:*)",
+      "Bash(git checkout:*)",
+      "Bash(git switch:*)",
+      "Bash(git restore:*)",
+      "Bash(git cherry-pick:*)",
+      "Bash(git clean:*)",
+      "Bash(git rm:*)",
+      "Bash(git mv:*)",
+      "Bash(git init:*)",
+      "Bash(git clone:*)",
+      "Bash(git apply:*)",
+      "Bash(git am:*)",
+      "Bash(az * create:*)",
+      "Bash(az * delete:*)",
+      "Bash(az * update:*)",
+      "Bash(az * set:*)",
+      "Bash(az * add:*)",
+      "Bash(az * remove:*)",
+      "Bash(az * start:*)",
+      "Bash(az * stop:*)",
+      "Bash(az * restart:*)",
+      "Bash(az * deploy:*)",
+      "Bash(az * assign:*)",
+      "Bash(az * purge:*)",
+      "Bash(terraform apply:*)",
+      "Bash(terraform destroy:*)",
+      "Bash(azd up:*)",
+      "Bash(azd deploy:*)",
+      "Bash(azd provision:*)",
+      "Bash(azd down:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard_readonly.py"
+          }
+        ]
+      }
+    ]
+  }
+}
