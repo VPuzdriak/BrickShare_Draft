@@ -2,7 +2,7 @@
 
 A course that teaches .NET developers to provision and run resources on Azure by building the backend of a LEGO set rental shop. No UI.
 
-48 episodes of 10–15 minutes. Each episode script is written separately, with code samples. You write the source code. Progress is tracked in [../Progress.md](../Progress.md).
+48 episodes of 10–15 minutes. An episode that does not fit in 15 is split. Each episode script is written separately, with code samples. You write the source code. Progress is tracked in [../Progress.md](../Progress.md).
 
 ## Stack
 .NET 11, EF Core 11 with migration bundles, Central Package Management, `Directory.Build.props`, warnings as errors, SonarAnalyzer.CSharp, `.editorconfig` from `dotnet new editorconfig`, xUnit, AwesomeAssertions, NSubstitute (where a test needs a substitute) and Testcontainers (TDD), Terraform, GitHub Actions. Keyless wherever Azure allows it.
@@ -11,7 +11,7 @@ A course that teaches .NET developers to provision and run resources on Azure by
 | Service | Hosting | Owns | Uses |
 |---|---|---|---|
 | Catalog API | App Service (Docker container) | sets, instances (Postgres `catalog`) | Rebrickable, Redis, Key Vault, Event Hubs, Service Bus |
-| Rentals API | Container Apps | reservations, rentals (Postgres `rentals`) | Stripe, Catalog API, Service Bus |
+| Rentals API | Container Apps | rentals, including reservations (Postgres `rentals`) | Stripe, Catalog API, Service Bus |
 | Workers | Azure Functions | rental history, popular sets (Cosmos DB) | Stripe webhook, timers, Service Bus, Event Hubs |
 
 No service reads or writes another service's database. They talk over HTTP or messages.
@@ -21,6 +21,35 @@ No service reads or writes another service's database. They talk over HTTP or me
 |---|---|---|
 | Use case | Payment confirmed, set picked up, set returned, no-show and overdue checks | Stream of set views, aggregated into "popular sets" |
 | Why | Every message must be handled: retries, dead letters, duplicate detection, several subscribers | High volume, losing one event is fine, partitioned and replayable |
+
+## Domain model
+| Service | Approach |
+|---|---|
+| Rentals | Tactical DDD: a `Rental` aggregate, value objects such as `Money` and the rental period, domain events |
+| Catalog | Light: `LegoSet` and instance entities that protect their own rules |
+| Workers | No domain model. They react to messages and build read models |
+
+- One project per service, with a `Domain` folder. Domain code does not use infrastructure.
+- No MediatR and no generic repositories.
+- A reservation is not a separate thing. It is the first part of a `Rental`'s life.
+- A `Rental` records the daily price, value and minimum days it was created with.
+
+| Term | Meaning |
+|---|---|
+| Set | A catalog entry: number and name |
+| Instance | One physical box of a set, with its own price, value and condition |
+| Rental | One customer's use of one instance, from reservation to return or no-show |
+| Expected amount | Daily price × days |
+| Reservation fee | Paid to reserve, credited against the expected amount |
+| Deposit | Charged at pickup, equal to the instance's value |
+
+## Testing
+- Application code is written test first.
+- Terraform and pipelines are not. They are checked by `terraform validate`, the plan and the running result.
+- Postgres, Redis, Service Bus, Event Hubs and Cosmos DB are tested against containers or emulators with Testcontainers.
+- Rebrickable and Stripe are replaced with fakes.
+- Code that depends on the time takes a `TimeProvider`, so tests control the clock.
+- Emulators do not prove that managed identity or role assignments work. Check those in Azure.
 
 ## Business rules (assumed, correct any that are wrong)
 - Expected amount = the instance's daily price × days; days ≥ the set's minimum.
@@ -32,6 +61,7 @@ No service reads or writes another service's database. They talk over HTTP or me
 - No-show (not picked up by the end of the pickup day): the fee is kept and the instance is released.
 - Damage is entered by the store manager and capped by the deposit.
 - An instance has one open rental at a time.
+- An instance's daily price cannot change while it is reserved or rented out.
 
 ## Episodes
 "Done when" is what gets checked when you ask for verification.
@@ -61,7 +91,7 @@ No service reads or writes another service's database. They talk over HTTP or me
 ### Postgres
 | # | Episode | Content | Done when |
 |---|---|---|---|
-| 11 | Catalog domain | Sets and instances: price, value, condition, availability | Domain tests pass |
+| 11 | Catalog domain | `LegoSet` and instance entities: price, value, condition, availability | Domain tests pass, including no price change while reserved |
 | 12 | EF Core 11 | DbContext, first migration, Testcontainers | API tests run on real Postgres |
 | 13 | Postgres Flexible Server | Entra-only authentication | No database password exists |
 | 14 | Managed identity access | Token-based data source, database role for the app | App has data access only, no schema rights |
@@ -83,14 +113,14 @@ No service reads or writes another service's database. They talk over HTTP or me
 ### Redis
 | # | Episode | Content | Done when |
 |---|---|---|---|
-| 21 | Caching the catalog | HybridCache, tag invalidation | A new set appears despite caching |
+| 21 | Caching the catalog | HybridCache, tag invalidation | A test shows a cached list is refreshed after an add |
 | 22 | Azure Managed Redis | Second-level cache with managed identity | No access keys enabled |
 
 ### Rentals on Container Apps
 | # | Episode | Content | Done when |
 |---|---|---|---|
-| 23 | Pricing | Expected amount, 10% fee, minimum duration | Quote tests pass |
-| 24 | Rental state machine | Reserve, pick up, return, no-show, overdue, settlement | Money rules covered by tests |
+| 23 | Pricing | `Money` and rental period value objects; expected amount, 10% fee, minimum duration | Quote tests pass |
+| 24 | Rental state machine | `Rental` aggregate: reserve, pick up, return, no-show, overdue, settlement, domain events | Money rules covered by tests |
 | 25 | Persistence | Unique filtered index against double booking | Second reservation fails |
 | 26 | Calling Catalog | Service-to-service with managed identity, reservation endpoint | Only Rentals and staff read instances |
 | 27 | Container Apps environment | Environment, identity, `rentals` database | Terraform creates the app |
@@ -101,7 +131,7 @@ No service reads or writes another service's database. They talk over HTTP or me
 |---|---|---|---|
 | 29 | Reservation checkout | Stripe Checkout for the 10% fee, fake gateway in tests | Reservation returns a payment URL |
 | 30 | Stripe secrets | Restricted key in Key Vault | No key in code or settings |
-| 31 | Functions project | Isolated worker, running locally | A function runs locally |
+| 31 | Functions project | Isolated worker, running locally | A function runs locally; tests cover its logic |
 | 32 | Flex Consumption | Terraform, identity-based storage, pipeline | Function is deployed |
 
 ### Service Bus
@@ -109,30 +139,30 @@ No service reads or writes another service's database. They talk over HTTP or me
 |---|---|---|---|
 | 33 | Choosing a messaging service | Service Bus, Event Hubs, Event Grid, queues; provision Service Bus | Namespace with local auth disabled |
 | 34 | Stripe webhook | Verify the signature, publish to a queue | Bad signatures are rejected |
-| 35 | Confirming the reservation | Rentals consumes the message, idempotently | A repeated message changes nothing |
-| 36 | Outbox | Save state and event in one transaction, publish to a topic | No event lost if publishing fails |
-| 37 | Subscribers and failures | Catalog updates availability; retries and dead letters | Availability follows the rental |
+| 35 | Confirming the reservation | Rentals consumes the message, idempotently | A test shows a repeated message changes nothing |
+| 36 | Outbox | Turn domain events into integration events, save both in one transaction, publish to a topic | A test shows a failed publish is retried and no event is lost |
+| 37 | Subscribers and failures | Catalog updates availability; retries and dead letters | Tests show each rental event updates availability |
 
 ### Money and timers
 | # | Episode | Content | Done when |
 |---|---|---|---|
 | 38 | Deposit at pickup | Charge the set's value | Pickup requires a paid deposit |
 | 39 | Return and refund | Damage, partial refund | Refund matches the rules |
-| 40 | No-show | Timer function sends a command, Rentals decides | Instance is released |
-| 41 | Overdue | Same pattern, deposit forfeited | Late return refunds nothing |
+| 40 | No-show | Timer function sends a command, Rentals decides | A test with a controlled clock shows the instance is released |
+| 41 | Overdue | Same pattern, deposit forfeited | A test with a controlled clock shows a late return refunds nothing |
 
 ### Cosmos DB
 | # | Episode | Content | Done when |
 |---|---|---|---|
 | 42 | Modelling rental history | Why a document store, partition key | Design agreed |
 | 43 | Provisioning | Serverless account, data-plane RBAC | No account keys enabled |
-| 44 | Writing and querying history | Project events, query by customer | History survives redelivery |
+| 44 | Writing and querying history | Project events, query by customer | A test shows history survives redelivery |
 
 ### Event Hubs
 | # | Episode | Content | Done when |
 |---|---|---|---|
 | 45 | Publishing catalog activity | Why a stream, provision, send views without slowing requests | Events arrive with managed identity |
-| 46 | Popular sets | Batch consumer, checkpoints, aggregate into Cosmos DB | Popular list updates |
+| 46 | Popular sets | Batch consumer, checkpoints, aggregate into Cosmos DB | Tests show views are counted and the popular list updates |
 
 ### Wrap-up
 | # | Episode | Content | Done when |

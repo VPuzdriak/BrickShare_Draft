@@ -21,8 +21,10 @@ A course that teaches .NET developers to provision and run resources on Azure. T
 
 ## Writing scripts
 - 10 to 15 minutes each, with code samples where the episode has code.
+- Application code is written test first: show the failing test, then the code that passes it. See "Testing" in `course/README.md`.
+- If a script would run over 15 minutes, split the episode at a logical stopping point and continue in the next one. Renumber the later episodes in `course/README.md`, `Progress.md` and any script that mentions them.
 - Plain English for the screen and the narration.
-- Follow the stack, the business rules and "Notes for the scripts" in `course/README.md`.
+- Follow the stack, the domain model, the business rules and "Notes for the scripts" in `course/README.md`.
 - If the plan is wrong or contradicts itself, say so. Do not silently work around it.
 
 ## Hard limits
