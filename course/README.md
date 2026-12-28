@@ -178,6 +178,8 @@ Found while trying out the code for the early episodes:
 | 02 | Analyzers reject underscores in test names (CA1707); tests need their own `.editorconfig` rule |
 | 03 | Validation error keys are PascalCase; every API sets `DictionaryKeyPolicy` to camelCase |
 | 05 | Repositories created after 15 July 2026 use `owner@id/repo@id` in the OIDC subject |
+| 06 | The pipeline cannot register resource providers; add `Microsoft.Web` (and later ones) in `bootstrap` |
+| 09 | The pipeline needs Role Based Access Control Administrator on `rg-brickshare`, limited by a condition, to assign `AcrPull`; grant it in `bootstrap` |
 | 12 | Sonar rejects generated migration class names (S101) |
 | 12 | Pin `Microsoft.EntityFrameworkCore.Relational`, or tests report "no migrations found" |
 | 16 | A hard-coded base URL fails the build (S1075); put it in `appsettings.json` |
