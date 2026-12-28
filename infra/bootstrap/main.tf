@@ -43,3 +43,8 @@ resource "azurerm_role_assignment" "state_writer" {
   role_definition_name = "Storage Blob Data Contributor"
   principal_id         = data.azurerm_client_config.current.object_id
 }
+
+resource "azurerm_resource_group" "main" {
+  name     = "rg-brickshare"
+  location = var.location
+}

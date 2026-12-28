@@ -10,7 +10,7 @@
 | 02  | Solution setup                    | [x]    | [x]         | [x]      |
 | 03  | First endpoint with TDD           | [x]    | [x]         | [x]      |
 | 04  | Terraform basics                  | [x]    | [x]         | [x]      |
-| 05  | GitHub OIDC                       | [ ]    | [ ]         | [ ]      |
+| 05  | GitHub OIDC                       | [x]    | [x]         | [x]      |
 | 06  | App Service                       | [ ]    | [ ]         | [ ]      |
 | 07  | CI/CD                             | [ ]    | [ ]         | [ ]      |
 | 08  | Dockerize the API                 | [ ]    | [ ]         | [ ]      |
