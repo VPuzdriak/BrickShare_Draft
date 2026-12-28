@@ -13,7 +13,7 @@ public class HealthTests(WebApplicationFactory<Program> factory)
         using var client = factory.CreateClient();
 
         using var response = await client.GetAsync(
-            new Uri("/health"),
+            new Uri("/health", UriKind.Relative),
             TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
