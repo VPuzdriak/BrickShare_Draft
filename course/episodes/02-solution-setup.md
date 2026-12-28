@@ -74,8 +74,7 @@ dotnet new web -o src/BrickShare.Catalog.Api
 **On screen:** replace the contents of `src/BrickShare.Catalog.Api/BrickShare.Catalog.Api.csproj`.
 
 ```xml
-<Project Sdk="Microsoft.NET.Sdk.Web">
-</Project>
+<Project Sdk="Microsoft.NET.Sdk.Web" />
 ```
 
 > The template put the target framework and a few other settings in here. They will be the same for every project, so they are about to move to one place.
@@ -100,8 +99,8 @@ For the test project we write the file by hand: `tests/BrickShare.Catalog.Api.Te
   </ItemGroup>
 
   <ItemGroup>
-    <Using Include="AwesomeAssertions" />
     <Using Include="Xunit" />
+    <Using Include="AwesomeAssertions" />
   </ItemGroup>
 
 </Project>
@@ -211,7 +210,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace BrickShare.Catalog.Api.Tests;
 
-public class HealthTests(WebApplicationFactory<Program> factory)
+public sealed class HealthTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
     [Fact]

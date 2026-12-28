@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace BrickShare.Catalog.Api.Tests;
 
-public class HealthTests(WebApplicationFactory<Program> factory)
+public sealed class HealthTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
     [Fact]
@@ -13,7 +13,7 @@ public class HealthTests(WebApplicationFactory<Program> factory)
         using var client = factory.CreateClient();
 
         using var response = await client.GetAsync(
-            new Uri("/health"),
+            new Uri("/health", UriKind.Relative),
             TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
