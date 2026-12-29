@@ -14,7 +14,7 @@
 | 06  | App Service                       | [x]    | [x]         | [x]      |
 | 07  | CI/CD                             | [x]    | [x]         | [x]      |
 | 08  | Dockerize the API                 | [x]    | [x]         | [x]      |
-| 09  | Container Registry                | [ ]    | [ ]         | [ ]      |
+| 09  | Container Registry                | [x]    | [x]         | [x]      |
 | 10  | Application Insights              | [ ]    | [ ]         | [ ]      |
 | 11  | Catalog domain                    | [ ]    | [ ]         | [ ]      |
 | 12  | EF Core 11                        | [ ]    | [ ]         | [ ]      |
@@ -56,3 +56,5 @@
 | 48  | Hardening, cost, teardown         | [ ]    | [ ]         | [ ]      |
 
 ## Notes
+
+- **09, checked 2026-12-29, not verified:** App Service still runs `DOTNETCORE|11.0`; the changes are not merged or deployed. The `Role Based Access Control Administrator` assignment from `infra/bootstrap` is missing on `rg-brickshare`: apply `infra/bootstrap` before merging.

@@ -3,36 +3,43 @@ name: Deploy
 on:
   workflow_call:
     inputs:
-      artifact-name:
-        required: true
-        type: string
       app-name:
         required: true
         type: string
       app-url:
         required: true
         type: string
+      registry-name:
+        required: true
+        type: string
+      registry-server:
+        required: true
+        type: string
 
 jobs:
   web-app:
     runs-on: ubuntu-latest
+    env:
+      IMAGE: ${{ inputs.registry-server }}/brickshare-catalog:${{ github.sha }}
     steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: ${{ inputs.artifact-name }}
-
+      - uses: actions/checkout@v7
       - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
+      - run: az acr login --name ${{ inputs.registry-name }}
+
+      - run: docker build -f src/BrickShare.Catalog.Api/Dockerfile -t $IMAGE .
+
+      - run: docker push "$IMAGE"
+
       - run: >
-          az webapp deploy
+          az webapp config set
           --resource-group rg-brickshare
           --name ${{ inputs.app-name }}
-          --src-path catalog.zip
-          --type zip
+          --linux-fx-version "DOCKER|$IMAGE"
 
       - run: >
           curl --fail --silent --show-error

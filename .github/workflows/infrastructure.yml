@@ -7,6 +7,10 @@ on:
         value: ${{ jobs.apply.outputs.catalog_app_name }}
       catalog_url:
         value: ${{ jobs.apply.outputs.catalog_url }}
+      registry_name:
+        value: ${{ jobs.apply.outputs.registry_name }}
+      registry_server:
+        value: ${{ jobs.apply.outputs.registry_server }}
 
 env:
   ARM_USE_OIDC: true
@@ -20,6 +24,8 @@ jobs:
     outputs:
       catalog_app_name: ${{ steps.terraform.outputs.catalog_app_name }}
       catalog_url: ${{ steps.terraform.outputs.catalog_url }}
+      registry_name: ${{ steps.terraform.outputs.registry_name }}
+      registry_server: ${{ steps.terraform.outputs.registry_server }}
     defaults:
       run:
         working-directory: infra/main
@@ -39,3 +45,5 @@ jobs:
         run: |
           echo "catalog_app_name=$(terraform output -raw catalog_app_name)" >> "$GITHUB_OUTPUT"
           echo "catalog_url=$(terraform output -raw catalog_url)" >> "$GITHUB_OUTPUT"
+          echo "registry_name=$(terraform output -raw registry_name)" >> "$GITHUB_OUTPUT"
+          echo "registry_server=$(terraform output -raw registry_server)" >> "$GITHUB_OUTPUT"

@@ -1,11 +1,3 @@
-data "azurerm_client_config" "current" {}
-
-
-locals {
-  # Web app names are global, so derive a suffix from the subscription.
-  suffix = substr(sha1(data.azurerm_client_config.current.subscription_id), 0, 8)
-}
-
 resource "azurerm_service_plan" "main" {
   name                = "asp-brickshare"
   resource_group_name = data.azurerm_resource_group.main.name
@@ -22,6 +14,14 @@ resource "azurerm_linux_web_app" "catalog" {
 
   https_only = true
 
+  identity {
+    type = "SystemAssigned"
+  }
+
+  app_settings = {
+    WEBSITES_PORT = "8080"
+  }
+
   ftp_publish_basic_authentication_enabled       = false
   webdeploy_publish_basic_authentication_enabled = false
 
@@ -30,8 +30,11 @@ resource "azurerm_linux_web_app" "catalog" {
     health_check_path                 = "/health"
     health_check_eviction_time_in_min = 5
 
-    application_stack {
-      dotnet_version = "11.0"
-    }
+    container_registry_use_managed_identity = true
+  }
+
+  lifecycle {
+    # The pipeline decides which image runs.
+    ignore_changes = [site_config[0].application_stack]
   }
 }
