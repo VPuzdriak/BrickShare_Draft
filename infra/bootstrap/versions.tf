@@ -17,5 +17,5 @@ provider "azurerm" {
   }
 
   storage_use_azuread            = true
-  resource_providers_to_register = ["Microsoft.Storage", "Microsoft.ManagedIdentity", "Microsoft.Web"]
+  resource_providers_to_register = ["Microsoft.Storage", "Microsoft.ManagedIdentity", "Microsoft.Web", "Microsoft.ContainerRegistry"]
 }

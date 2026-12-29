@@ -18,8 +18,6 @@ jobs:
       contents: read
       pull-requests: read
     uses: ./.github/workflows/ci.yml
-    with:
-      package: true
 
   infrastructure:
     needs: ci
@@ -32,9 +30,11 @@ jobs:
   deploy:
     needs: infrastructure
     permissions:
+      contents: read
       id-token: write
     uses: ./.github/workflows/deploy.yml
     with:
-      artifact-name: catalog
       app-name: ${{ needs.infrastructure.outputs.catalog_app_name }}
       app-url: ${{ needs.infrastructure.outputs.catalog_url }}
+      registry-name: ${{ needs.infrastructure.outputs.registry_name }}
+      registry-server: ${{ needs.infrastructure.outputs.registry_server }}
