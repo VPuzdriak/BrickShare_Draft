@@ -31,7 +31,7 @@ pipeline identity  ── push ──►  Container Registry  ◄── pull ─
 >
 > Someone has to give it that role, and we want Terraform in the pipeline to do it. Contributor cannot assign roles. That is the first thing to fix.
 
-## 3. Bootstrap: let the pipeline assign one role (2.5 min)
+## 3. Bootstrap: let the pipeline assign one role (2 min)
 
 **On screen:** add to `infra/bootstrap/github.tf`.
 
@@ -139,7 +139,7 @@ resource "azurerm_role_assignment" "catalog_acr_pull" {
 >
 > The assignment gives the web app's identity `AcrPull` on this registry only. The identity does not exist yet. We add it now.
 
-## 5. The web app (2.5 min)
+## 5. The web app (3 min)
 
 **On screen:** in `infra/main/app_service.tf`, change `azurerm_linux_web_app.catalog`.
 
@@ -151,7 +151,8 @@ resource "azurerm_role_assignment" "catalog_acr_pull" {
   }
 
   app_settings = {
-    WEBSITES_PORT = "8080"
+    WEBSITES_PORT                       = "8080"
+    WEBSITES_ENABLE_APP_SERVICE_STORAGE = "false"
   }
 
   ftp_publish_basic_authentication_enabled       = false
@@ -176,6 +177,8 @@ resource "azurerm_role_assignment" "catalog_acr_pull" {
 > A **system-assigned identity**. Azure creates it with the web app and deletes it with the web app.
 >
 > `WEBSITES_PORT` tells App Service which port the container listens on. For a custom container it assumes port 80, and ours listens on 8080.
+>
+> `WEBSITES_ENABLE_APP_SERVICE_STORAGE = "false"` means App Service does not mount its shared storage into the container. Our API keeps no files there. We write it down, because otherwise the setting shows up in Azure and every later plan wants to remove it.
 >
 > `container_registry_use_managed_identity` makes App Service sign in to the registry with that identity.
 >
@@ -215,6 +218,18 @@ output "registry_server" {
           echo "registry_name=$(terraform output -raw registry_name)" >> "$GITHUB_OUTPUT"
           echo "registry_server=$(terraform output -raw registry_server)" >> "$GITHUB_OUTPUT"
 ```
+
+**On screen:** terminal, from the repository root.
+
+```bash
+export ARM_SUBSCRIPTION_ID=$(az account show --query id --output tsv)
+terraform -chdir=infra/main init
+terraform -chdir=infra/main apply -target=azurerm_linux_web_app.catalog
+```
+
+> One step by hand, before we merge. Our web app already exists without an identity. When Terraform adds a system-assigned identity to an existing app, the plan has no value for `principal_id`, and the pipeline would stop with `Missing required argument` on the role assignment.
+>
+> So we apply the web app alone, and the identity is there when the pipeline plans. `-target` limits the apply to one resource and what it depends on. Terraform warns that this is not for everyday use, and it is right. We need it once. If you create everything from scratch, you don't need it at all.
 
 ## 6. CI: build the image on pull requests only (1 min)
 
