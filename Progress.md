@@ -56,5 +56,3 @@
 | 48  | Hardening, cost, teardown         | [ ]    | [ ]         | [ ]      |
 
 ## Notes
-
-- **09, checked 2026-12-29, not verified:** App Service still runs `DOTNETCORE|11.0`; the changes are not merged or deployed. The `Role Based Access Control Administrator` assignment from `infra/bootstrap` is missing on `rg-brickshare`: apply `infra/bootstrap` before merging.

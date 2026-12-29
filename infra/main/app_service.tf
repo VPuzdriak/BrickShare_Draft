@@ -19,7 +19,8 @@ resource "azurerm_linux_web_app" "catalog" {
   }
 
   app_settings = {
-    WEBSITES_PORT = "8080"
+    WEBSITES_PORT                       = "8080"
+    WEBSITES_ENABLE_APP_SERVICE_STORAGE = "false"
   }
 
   ftp_publish_basic_authentication_enabled       = false
