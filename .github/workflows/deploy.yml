@@ -1,0 +1,40 @@
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      artifact-name:
+        required: true
+        type: string
+      app-name:
+        required: true
+        type: string
+      app-url:
+        required: true
+        type: string
+
+jobs:
+  web-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifact-name }}
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - run: >
+          az webapp deploy
+          --resource-group rg-brickshare
+          --name ${{ inputs.app-name }}
+          --src-path catalog.zip
+          --type zip
+
+      - run: >
+          curl --fail --silent --show-error
+          --retry 10 --retry-delay 15 --retry-all-errors
+          ${{ inputs.app-url }}/health

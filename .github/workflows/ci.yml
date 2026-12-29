@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_call:
+    inputs:
+      package:
+        description: Publish the API and upload it as an artifact
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - run: dotnet restore
+      - run: dotnet format whitespace --verify-no-changes --no-restore
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet test --no-build -c Release
+
+      - if: inputs.package
+        run: dotnet publish src/BrickShare.Catalog.Api --no-build -c Release -o artifacts/publish
+
+      - if: inputs.package
+        run: zip -r ../catalog.zip .
+        working-directory: artifacts/publish
+
+      - if: inputs.package
+        uses: actions/upload-artifact@v7
+        with:
+          name: catalog
+          path: artifacts/catalog.zip
+
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      infra: ${{ steps.filter.outputs.infra }}
+    steps:
+      - id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            infra:
+              - 'infra/**'
+
+  terraform-check:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.15"
+
+      - run: terraform fmt -check -recursive infra
+
+      - run: terraform -chdir=infra/bootstrap init -backend=false -input=false -lockfile=readonly
+      - run: terraform -chdir=infra/bootstrap validate
+
+      - run: terraform -chdir=infra/main init -backend=false -input=false -lockfile=readonly
+      - run: terraform -chdir=infra/main validate
