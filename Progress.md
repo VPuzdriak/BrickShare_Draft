@@ -12,8 +12,8 @@
 | 04  | Terraform basics                  | [x]    | [x]         | [x]      |
 | 05  | GitHub OIDC                       | [x]    | [x]         | [x]      |
 | 06  | App Service                       | [x]    | [x]         | [x]      |
-| 07  | CI/CD                             | [x]    | [ ]         | [ ]      |
-| 08  | Dockerize the API                 | [ ]    | [ ]         | [ ]      |
+| 07  | CI/CD                             | [x]    | [x]         | [x]      |
+| 08  | Dockerize the API                 | [x]    | [x]         | [x]      |
 | 09  | Container Registry                | [ ]    | [ ]         | [ ]      |
 | 10  | Application Insights              | [ ]    | [ ]         | [ ]      |
 | 11  | Catalog domain                    | [ ]    | [ ]         | [ ]      |
@@ -56,9 +56,3 @@
 | 48  | Hardening, cost, teardown         | [ ]    | [ ]         | [ ]      |
 
 ## Notes
-
-**07, checked 2026-12-29, not verified yet:**
-
-- `ci.yml`, `cd.yml`, `infrastructure.yml` and `deploy.yml` are not committed, so they have never run on GitHub.
-- `azure.yml` is still there. Delete it in the same pull request, or two workflows apply Terraform on `main`.
-- `/health` answers in Azure (HTTP 200), but no pipeline run has deployed the app. Verify again after a green CD run.
