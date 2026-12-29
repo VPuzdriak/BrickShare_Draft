@@ -1,0 +1,41 @@
+name: Infrastructure
+
+on:
+  workflow_call:
+    outputs:
+      catalog_app_name:
+        value: ${{ jobs.apply.outputs.catalog_app_name }}
+      catalog_url:
+        value: ${{ jobs.apply.outputs.catalog_url }}
+
+env:
+  ARM_USE_OIDC: true
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    outputs:
+      catalog_app_name: ${{ steps.terraform.outputs.catalog_app_name }}
+      catalog_url: ${{ steps.terraform.outputs.catalog_url }}
+    defaults:
+      run:
+        working-directory: infra/main
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.15"
+          terraform_wrapper: false
+
+      - run: terraform init -input=false -lockfile=readonly
+      - run: terraform plan -input=false -out=main.tfplan
+      - run: terraform apply -input=false main.tfplan
+
+      - id: terraform
+        run: |
+          echo "catalog_app_name=$(terraform output -raw catalog_app_name)" >> "$GITHUB_OUTPUT"
+          echo "catalog_url=$(terraform output -raw catalog_url)" >> "$GITHUB_OUTPUT"
