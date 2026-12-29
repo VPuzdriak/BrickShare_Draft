@@ -42,6 +42,13 @@ jobs:
           name: catalog
           path: artifacts/catalog.zip
 
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: docker build -f src/BrickShare.Catalog.Api/Dockerfile -t brickshare-catalog:ci .
+
   changes:
     runs-on: ubuntu-latest
     permissions:

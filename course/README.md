@@ -84,7 +84,7 @@ No service reads or writes another service's database. They talk over HTTP or me
 ### Docker and observability
 | # | Episode | Content | Done when |
 |---|---|---|---|
-| 08 | Dockerize the API | Multi-stage build, chiseled image | Container answers `/health` locally |
+| 08 | Dockerize the API | Multi-stage build, chiseled image, image build in CI | Container answers `/health` locally |
 | 09 | Container Registry | Pull with managed identity, pipeline pushes the image | App Service runs the container |
 | 10 | Application Insights | OpenTelemetry, shared service defaults, Entra-only ingestion | Requests show in Azure |
 
