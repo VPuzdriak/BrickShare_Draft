@@ -15,7 +15,7 @@
 | 07  | CI/CD                             | [x]    | [x]         | [x]      |
 | 08  | Dockerize the API                 | [x]    | [x]         | [x]      |
 | 09  | Container Registry                | [x]    | [x]         | [x]      |
-| 10  | Application Insights              | [ ]    | [ ]         | [ ]      |
+| 10  | Application Insights              | [x]    | [x]         | [x]      |
 | 11  | Catalog domain                    | [ ]    | [ ]         | [ ]      |
 | 12  | EF Core 11                        | [ ]    | [ ]         | [ ]      |
 | 13  | Postgres Flexible Server          | [ ]    | [ ]         | [ ]      |

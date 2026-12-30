@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/BrickShare.Catalog.Api/BrickShare.Catalog.Api.csproj" />
+    <Project Path="src/BrickShare.ServiceDefaults/BrickShare.ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/BrickShare.Catalog.Api.Tests/BrickShare.Catalog.Api.Tests.csproj" />

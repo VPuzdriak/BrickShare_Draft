@@ -39,7 +39,10 @@ resource "azurerm_role_assignment" "bootstrap_state_writer" {
 
 locals {
   # Role definition IDs the pipeline may assign: AcrPull.
-  pipeline_assignable_roles = "7f951dda-4ed3-4680-a7ca-43fe172d538d"
+  pipeline_assignable_roles = join(", ", [
+    "7f951dda-4ed3-4680-a7ca-43fe172d538d", # AcrPull
+    "3913510d-42f4-4e42-8a64-420c390055eb"  # Monitoring Metrics Publisher
+  ])
 }
 
 resource "azurerm_role_assignment" "github_role_admin" {

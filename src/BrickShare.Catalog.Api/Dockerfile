@@ -4,6 +4,7 @@ WORKDIR /source
 
 COPY global.json Directory.Build.props Directory.Packages.props ./
 COPY src/BrickShare.Catalog.Api/BrickShare.Catalog.Api.csproj src/BrickShare.Catalog.Api/
+COPY src/BrickShare.ServiceDefaults/BrickShare.ServiceDefaults.csproj src/BrickShare.ServiceDefaults/
 RUN dotnet restore src/BrickShare.Catalog.Api -a $TARGETARCH
 
 COPY .editorconfig ./

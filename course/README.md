@@ -46,6 +46,7 @@ No service reads or writes another service's database. They talk over HTTP or me
 ## Testing
 - Application code is written test first.
 - Terraform and pipelines are not. They are checked by `terraform validate`, the plan and the running result.
+- Telemetry wiring is configuration. It is checked by the running result, not by tests.
 - Postgres, Redis, Service Bus, Event Hubs and Cosmos DB are tested against containers or emulators with Testcontainers.
 - Rebrickable and Stripe are replaced with fakes.
 - Code that depends on the time takes a `TimeProvider`, so tests control the clock.
