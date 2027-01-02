@@ -1,10 +1,11 @@
 using System.Text.Json;
 
 using BrickShare.Catalog.Api.LegoSets;
+using BrickShare.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddHealthChecks();
+builder.AddServiceDefaults();
 builder.Services.AddValidation();
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -15,7 +16,7 @@ builder.Services.AddSingleton<LegoSetStore>();
 
 var app = builder.Build();
 
-app.MapHealthChecks("/health");
+app.MapDefaultEndpoints();
 
 app.MapLegoSetEndpoints();
 
